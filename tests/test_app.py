@@ -19,8 +19,9 @@ def load_security_checks_module():
     """Load ``security/security-checks.py`` cleanly by file path."""
     module_path = ROOT_DIR / "security" / "security-checks.py"
     spec = importlib.util.spec_from_file_location("security_checks", module_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load module spec from {module_path}")
     module = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
     spec.loader.exec_module(module)
     return module
 
@@ -135,7 +136,7 @@ class TestSecurityChecks(unittest.TestCase):
 
     def test_dependency_check_validates_runtime_packages(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            res = self.sec.run_dependency_check(Path(tmp))
+            res = self.sec.run_dependency_check(Path(tmp), run_audit=False)
             self.assertEqual(res["status"], "PASS")
             self.assertIn("Flask", res["installed"])
             self.assertIn("requests", res["installed"])

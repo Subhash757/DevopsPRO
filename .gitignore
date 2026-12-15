@@ -10,6 +10,8 @@ venv/
 reports/*.json
 reports/*.html
 reports/*.xml
+reports/*.yaml
+reports/*.yml
 !reports/.gitkeep
 
 # Local environment secrets
