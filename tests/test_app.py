@@ -141,6 +141,11 @@ class TestSecurityChecks(unittest.TestCase):
             self.assertIn("Flask", res["installed"])
             self.assertIn("requests", res["installed"])
 
+    def test_skip_http_check_avoids_probing_unstarted_app(self) -> None:
+        summary = self.sec.build_summary_report(aggregate_only=True, skip_http_check=True)
+        stage4 = next(s for s in summary["stages"] if s["number"] == 4)
+        self.assertEqual(stage4["status"], "PENDING")
+
 
 if __name__ == "__main__":
     unittest.main()

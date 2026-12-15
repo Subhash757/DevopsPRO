@@ -12,11 +12,13 @@ reports/*.html
 reports/*.xml
 reports/*.yaml
 reports/*.yml
+reports/*.flag
 !reports/.gitkeep
 
 # Local environment secrets
 .env
 .env.*
+.docker/
 
 # IDE and OS metadata
 .vscode/

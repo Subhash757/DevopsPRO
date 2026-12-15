@@ -822,6 +822,7 @@ def build_summary_report(
     allow_remote: bool = False,
     execute_trivy: bool = False,
     strict_tools: bool = False,
+    skip_http_check: bool = False,
 ) -> Dict[str, Any]:
     """Run checks (or aggregate existing reports) and construct the dashboard summary."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -837,13 +838,24 @@ def build_summary_report(
         trivy_res = parse_trivy_report(REPORTS_DIR / "trivy-report.json")
         zap_res = parse_zap_report(REPORTS_DIR / "zap-report.json")
         dep_res = run_dependency_check(REPORTS_DIR, run_audit=False)
-        endpoint_res = check_http_endpoints(target_url, paths, allow_remote=allow_remote)
     else:
         bandit_res = run_bandit(REPORTS_DIR)
         gitleaks_res = run_gitleaks(REPORTS_DIR)
         trivy_res = run_trivy(REPORTS_DIR, image_name=image_name, execute_trivy=execute_trivy)
         zap_res = parse_zap_report(REPORTS_DIR / "zap-report.json")
         dep_res = run_dependency_check(REPORTS_DIR, run_audit=False)
+
+    if skip_http_check:
+        endpoint_res = {
+            "status": "PENDING",
+            "details": "Live endpoint check skipped prior to Stage 4 deployment",
+            "findings": [],
+            "endpoints": [
+                {"path": p, "purpose": "Awaiting deployment", "status": "PENDING", "headersNote": "Not probed yet"}
+                for p in paths
+            ],
+        }
+    else:
         endpoint_res = check_http_endpoints(target_url, paths, allow_remote=allow_remote)
 
     builtin_findings = [*ast_findings, *secret_findings, *docker_findings, *dep_res["findings"], *endpoint_res["findings"]]
@@ -986,6 +998,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Run only requirements.txt dependency validation and exit non-zero on failure",
     )
+    parser.add_argument(
+        "--skip-http-check",
+        action="store_true",
+        help="Skip probing --target-url (useful prior to deployment)",
+    )
     return parser.parse_args(argv)
 
 
@@ -1006,6 +1023,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         allow_remote=args.allow_remote,
         execute_trivy=args.run_trivy,
         strict_tools=args.strict_tools,
+        skip_http_check=args.skip_http_check,
     )
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
