@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevSecOps – Automated Security Testing Pipeline</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">DSO</div>
+        <div>
+          <h1>DevSecOps Security Dashboard</h1>
+          <p class="subtitle">Automated 5-Stage CI/CD Security Testing Pipeline</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="refreshBtn" class="btn btn-primary" type="button">Refresh Reports</button>
+        <label class="btn btn-secondary file-label" for="reportFileInput">
+          Load Summary JSON
+          <input id="reportFileInput" type="file" accept=".json,application/json" hidden>
+        </label>
+        <button id="probeApiBtn" class="btn btn-secondary" type="button">Check Local Endpoints</button>
+        <button id="themeToggleBtn" class="btn btn-ghost" type="button" aria-label="Toggle color theme">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="statusBanner" class="banner banner-info" role="status" aria-live="polite">
+      <span id="bannerText">
+        Waiting for scan reports. Run <code>python security/security-checks.py</code> or load <code>reports/security-summary.json</code>.
+      </span>
+    </section>
+
+    <!-- KPI Summary Cards (Section 8 Targets & Live Metrics) -->
+    <section class="kpi-grid" aria-label="Pipeline key metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Pipeline Stages</span>
+        <strong id="kpiStages" class="kpi-value">5</strong>
+        <span id="kpiStagesMeta" class="kpi-meta">Checkout, SAST, Image, Deploy, DAST</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Security Scanners</span>
+        <strong id="kpiScanners" class="kpi-value">4</strong>
+        <span id="kpiScannersMeta" class="kpi-meta">Bandit, Gitleaks, Trivy, OWASP ZAP</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Critical Vulnerabilities</span>
+        <strong id="kpiCritical" class="kpi-value">0</strong>
+        <span id="kpiCriticalMeta" class="kpi-meta">Project goal: 0 critical findings</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-label">Pipeline Status</span>
+        <div class="kpi-status-wrap">
+          <span id="kpiStatusBadge" class="badge badge-pending">PENDING</span>
+        </div>
+        <span id="kpiStatusMeta" class="kpi-meta">Target status: PASS</span>
+      </article>
+    </section>
+
+    <!-- 5-Stage Jenkins Pipeline Visualization -->
+    <section class="panel" aria-labelledby="pipelineHeading">
+      <div class="panel-header">
+        <div>
+          <h2 id="pipelineHeading">5-Stage Jenkins CI/CD Pipeline</h2>
+          <p class="panel-desc">Automated workflow from Git checkout to dynamic security validation</p>
+        </div>
+        <span id="pipelineTimestamp" class="muted-text">Last run: Not run yet</span>
+      </div>
+
+      <div id="pipelineStages" class="stages-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Security Scan Results Table -->
+    <section class="panel" aria-labelledby="scansHeading">
+      <div class="panel-header">
+        <div>
+          <h2 id="scansHeading">Security Scan Results</h2>
+          <p class="panel-desc">Live scan output from <code>reports/security-summary.json</code></p>
+        </div>
+        <span id="gateSummaryBadge" class="badge badge-pending">Gate: Pending</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="scan-table">
+          <thead>
+            <tr>
+              <th>Check Type</th>
+              <th>Tool</th>
+              <th>Status</th>
+              <th>Severity Breakdown</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="scanResultsBody">
+            <!-- Populated dynamically by app.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Two-Column Detail Panels -->
+    <section class="split-grid">
+      <section class="panel" aria-labelledby="findingsHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="findingsHeading">Detailed Findings &amp; Security Gates</h2>
+            <p class="panel-desc">Issues flagged by scanners and configured failure thresholds</p>
+          </div>
+        </div>
+
+        <div class="gate-rules">
+          <div class="gate-pill">Critical CVEs &le; 0</div>
+          <div class="gate-pill">Exposed Secrets &le; 0</div>
+          <div class="gate-pill">Bandit High Severity &le; 0</div>
+          <div class="gate-pill">Unit Tests: PASS</div>
+        </div>
+
+        <div id="findingsList" class="findings-list">
+          <p class="empty-state">No scan report loaded yet. Run the security check suite to populate findings.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="endpointsHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="endpointsHeading">Local App &amp; Optional API Targets</h2>
+            <p class="panel-desc">Safe localhost verification targets and HTTP security header audit</p>
+          </div>
+        </div>
+
+        <p class="info-note">
+          OWASP ZAP and API checks target the locally deployed application first. External or staging API paths require explicit authorization and a configured base URL.
+        </p>
+
+        <div id="endpointResults" class="endpoint-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>DevSecOps Automated Security Testing Pipeline &bull; GitHub &amp; Azure DevOps Ready</span>
+      <span id="reportSourceText">Report source: Default template (awaiting scan)</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

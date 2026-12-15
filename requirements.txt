@@ -1,0 +1,4 @@
+Flask==3.0.3
+requests==2.34.2
+bandit>=1.8.0
+pip-audit>=2.7.3

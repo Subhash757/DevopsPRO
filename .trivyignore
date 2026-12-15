@@ -1,0 +1,4 @@
+# Trivy Vulnerability Ignore File
+# Leave empty so all detected vulnerabilities are reported honestly.
+# Only add a CVE ID here after documenting risk review and mitigation, e.g.:
+# CVE-2024-00000  # Reviewed: false positive / mitigation documented (exp: 2027-01-01)

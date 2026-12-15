@@ -1,0 +1,12 @@
+title = "DevSecOps Automated Security Pipeline Gitleaks Config"
+
+[extend]
+# Inherit all default Gitleaks secret detection rules
+useDefault = true
+
+[allowlist]
+description = "Ignore generated scan report artifacts and test placeholders"
+paths = [
+  '''^reports/.*\.json$''',
+  '''^reports/.*\.html$'''
+]

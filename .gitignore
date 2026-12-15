@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Generated security scan outputs (kept out of Git history)
+reports/*.json
+reports/*.html
+reports/*.xml
+!reports/.gitkeep
+
+# Local environment secrets
+.env
+.env.*
+
+# IDE and OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
