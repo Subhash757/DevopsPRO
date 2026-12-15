@@ -35,7 +35,7 @@ pipeline {
             steps {
                 checkout scm
                 powershell '''
-                    . .\security\jenkins-env.ps1
+                    . ./security/jenkins-env.ps1
                     New-Item -ItemType Directory -Path "reports" -Force | Out-Null
                     Remove-Item "reports/stage4-deployed.flag" -ErrorAction SilentlyContinue
                     Write-Host "Provider: $env:GIT_PROVIDER | Branch: $env:BRANCH_NAME | Build: $env:BUILD_NUMBER"
@@ -47,7 +47,7 @@ pipeline {
         stage('Stage 2 - Code Security Testing') {
             steps {
                 powershell '''
-                    . .\security\jenkins-env.ps1
+                    . ./security/jenkins-env.ps1
 
                     Write-Host "=== Running Python Unit Tests ==="
                     python -m unittest discover -s tests -p "test_*.py" -v
@@ -83,7 +83,7 @@ pipeline {
         stage('Stage 3 - Dependency and Image Scanning') {
             steps {
                 powershell '''
-                    . .\security\jenkins-env.ps1
+                    . ./security/jenkins-env.ps1
                     $ws = (Get-Location).Path
 
                     Write-Host "=== Checking Python Dependencies ==="
@@ -116,7 +116,7 @@ pipeline {
         stage('Stage 4 - Deployment') {
             steps {
                 powershell '''
-                    . .\security\jenkins-env.ps1
+                    . ./security/jenkins-env.ps1
                     Initialize-DockerCli
 
                     $existing = docker ps -aq -f "name=$env:CONTAINER_NAME"
@@ -136,7 +136,7 @@ pipeline {
         stage('Stage 5 - Dynamic Security Testing') {
             steps {
                 powershell '''
-                    . .\security\jenkins-env.ps1
+                    . ./security/jenkins-env.ps1
                     Initialize-DockerCli
 
                     $baseUrl = "http://127.0.0.1:$env:APP_PORT"
@@ -177,7 +177,7 @@ pipeline {
         always {
             powershell '''
                 $ErrorActionPreference = "Continue"
-                if (Test-Path "security/jenkins-env.ps1") { . .\security\jenkins-env.ps1 }
+                if (Test-Path "security/jenkins-env.ps1") { . ./security/jenkins-env.ps1 }
                 if (Test-Path "security/security-checks.py") {
                     if (Test-Path "reports/stage4-deployed.flag") {
                         python security/security-checks.py --aggregate-reports --target-url "http://127.0.0.1:$($env:APP_PORT)"
